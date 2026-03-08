@@ -1,0 +1,14 @@
+{
+  "name": "ai-websocket-streaming",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-grade AI streaming via WebSockets — React + Node.js + TypeScript",
+  "workspaces": ["shared", "server", "client"],
+  "scripts": {
+    "dev:server": "npm run dev --workspace=server",
+    "dev:client": "npm run dev --workspace=client",
+    "test": "npm run test --workspaces --if-present",
+    "test:server": "npm run test --workspace=server",
+    "test:client": "npm run test --workspace=client"
+  }
+}
