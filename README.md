@@ -14,7 +14,9 @@ Production-grade AI streaming over WebSockets with React, Node.js, and TypeScrip
 | Orphan stream cleanup | `ws.on('close')` aborts all active generations |
 | Re-render storm fix | `useStreamingChat` accumulates tokens in a ref, flushes via `requestAnimationFrame` |
 | Request-scoped state | Every message is tracked by `requestId`, enabling safe concurrency |
-| TTFT metric tracking | `MetricsBar` component displays Time to First Token per generation |
+| TTFT & **TTFR** metrics | `MetricsBar` displays Time to First Token **and Time to Full Response** |
+| **Provider Warm-up** | Client pre-instantiation in `llm-provider.ts` to eliminate cold-start lag |
+| **Perceived Latency** | Metrics start from client-side `send()`, not server acknowledgement |
 
 ## Architecture
 
@@ -97,7 +99,9 @@ ai-websocket-streaming/
 1. **Dependency Inversion** — `StreamManager` depends on the `LLMProvider` interface, not on OpenAI directly. Swap providers without touching orchestration logic.
 2. **Transport-agnostic orchestration** — `StreamManager` communicates via a `send` callback. It knows nothing about WebSocket internals.
 3. **Token batching** — The React hook accumulates incoming tokens in a `useRef` and flushes them to state on `requestAnimationFrame` boundaries. This prevents re-render storms at 30+ tokens/second.
-4. **Single source of truth** — `shared/protocol.ts` defines the wire protocol once, used by both client and server.
+4. **Perceived Latency Measurement** — Metrics are calculated from the client-side `send()` action, providing a true reflection of the user's wait time including network flight time.
+5. **Provider Warming** — The LLM client is instantiated once at startup, eliminating the ~300ms overhead of per-request initialization.
+6. **Single source of truth** — `shared/protocol.ts` defines the wire protocol once, used by both client and server.
 
 ## License
 
